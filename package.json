@@ -1,0 +1,32 @@
+{
+  "name": "publish-guard",
+  "version": "0.1.0",
+  "description": "Block secrets and personal identifiers before you commit or push. Wraps gitleaks and adds local PII rules.",
+  "type": "module",
+  "bin": {
+    "publish-guard": "bin/publish-guard.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "guard.config.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "scan": "node bin/publish-guard.mjs scan",
+    "self-test": "node bin/publish-guard.mjs scan --config guard.config.example.json ."
+  },
+  "keywords": [
+    "security",
+    "secrets",
+    "gitleaks",
+    "pre-commit",
+    "privacy",
+    "pii"
+  ],
+  "license": "MIT"
+}

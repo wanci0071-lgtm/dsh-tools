@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Local, machine-specific findings config (contains your own names/hosts — never commit)
+guard.config.json
+guard.config.local.json
+*.local.json
+
+# Secrets and environment
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Tool output
+guard-report.json

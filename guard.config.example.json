@@ -1,0 +1,27 @@
+{
+  "//": "Copy to guard.config.json (gitignored) and fill in YOUR local identifiers.",
+  "//2": "Keep the placeholders generic — this example ships in the package.",
+  "literalTerms": [
+    "your-real-name",
+    "YOUR-HOSTNAME",
+    "your.home.ip.address",
+    "your-vpn-or-proxy-subscription-domain"
+  ],
+  "allow": [
+    "test/fixtures/**",
+    "docs/examples/**"
+  ],
+  "gitleaks": {
+    "enabled": true,
+    "binary": "gitleaks",
+    "scanHistory": false
+  },
+  "ignorePaths": [
+    ".git/**",
+    "node_modules/**",
+    "dist/**",
+    "coverage/**"
+  ],
+  "maxFileBytes": 1048576,
+  "failOn": "any"
+}
