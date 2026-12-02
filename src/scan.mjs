@@ -89,10 +89,12 @@ export function scan({ cwd = process.cwd(), config, target = '.', staged = false
 
   let files
   if (staged) {
-    const stagedList = scanGitStaged(cwd) ?? []
+    // `git diff --cached` must run inside the scanned tree, not in whatever
+    // directory the caller happens to sit in (an agent host, another repo…).
+    const stagedList = scanGitStaged(root) ?? []
     files = stagedList
       .filter((rel) => !isIgnored(rel) && !isAllowed(rel))
-      .map((rel) => ({ abs: resolve(cwd, rel), rel }))
+      .map((rel) => ({ abs: resolve(root, rel), rel }))
   } else {
     files = walk(root, { ignore: (rel) => isIgnored(rel) || isAllowed(rel), maxFileBytes: config.maxFileBytes })
   }
