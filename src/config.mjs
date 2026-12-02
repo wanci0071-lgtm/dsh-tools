@@ -10,6 +10,12 @@ const DEFAULTS = {
   failOn: 'any',
 }
 
+/**
+ * Always ignored, whatever the config says: these files exist precisely to hold
+ * your identifiers, so scanning them would only produce noise.
+ */
+const MANDATORY_IGNORES = ['guard.config.json', 'guard.config.local.json', '*local.json']
+
 export function loadConfig(cwd = process.cwd(), explicitPath = null) {
   const candidates = [
     explicitPath,
@@ -21,7 +27,9 @@ export function loadConfig(cwd = process.cwd(), explicitPath = null) {
     if (!existsSync(path)) continue
     let parsed
     try {
-      parsed = JSON.parse(readFileSync(path, 'utf8'))
+      // Windows editors (and PowerShell's Set-Content) love to prepend a BOM.
+      const raw = readFileSync(path, 'utf8').replace(/^\uFEFF/, '')
+      parsed = JSON.parse(raw)
     } catch (err) {
       throw new Error(`cannot parse config ${path}: ${err.message}`)
     }
@@ -35,7 +43,7 @@ function normalize(raw) {
   return {
     literalTerms: arr(raw.literalTerms).filter((t) => typeof t === 'string' && t.length > 1),
     allow: arr(raw.allow),
-    ignorePaths: arr(raw.ignorePaths).length ? arr(raw.ignorePaths) : DEFAULTS.ignorePaths,
+    ignorePaths: [...new Set([...MANDATORY_IGNORES, ...DEFAULTS.ignorePaths, ...arr(raw.ignorePaths)])],
     maxFileBytes: Number(raw.maxFileBytes) > 0 ? Number(raw.maxFileBytes) : DEFAULTS.maxFileBytes,
     gitleaks,
     failOn: raw.failOn === 'high' ? 'high' : DEFAULTS.failOn,
