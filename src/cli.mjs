@@ -1,4 +1,4 @@
-import { existsSync, copyFileSync, writeFileSync, chmodSync } from 'node:fs'
+import { existsSync, copyFileSync, writeFileSync, chmodSync, statSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -121,7 +121,15 @@ node "${entry}" scan --staged || {
 
 async function doScan({ positional, flags, configPath }) {
   const target = positional[0] || '.'
-  const { config, path } = loadConfig(process.cwd(), configPath ? resolve(configPath) : null)
+  // Config belongs to the scanned tree, not to wherever the shell happens to be.
+  const targetAbs = resolve(process.cwd(), target)
+  let configRoot = process.cwd()
+  try {
+    configRoot = statSync(targetAbs).isDirectory() ? targetAbs : dirname(targetAbs)
+  } catch {
+    /* target may not exist yet — fall back to cwd */
+  }
+  const { config, path } = loadConfig([configRoot, process.cwd()], configPath ? resolve(configPath) : null)
 
   const result = scan({
     config,

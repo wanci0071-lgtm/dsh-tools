@@ -16,11 +16,11 @@ const DEFAULTS = {
  */
 const MANDATORY_IGNORES = ['guard.config.json', 'guard.config.local.json', '*local.json']
 
-export function loadConfig(cwd = process.cwd(), explicitPath = null) {
+export function loadConfig(cwdOrDirs = process.cwd(), explicitPath = null) {
+  const dirs = Array.isArray(cwdOrDirs) ? cwdOrDirs : [cwdOrDirs]
   const candidates = [
     explicitPath,
-    resolve(cwd, 'guard.config.json'),
-    resolve(cwd, 'guard.config.local.json'),
+    ...dirs.flatMap((dir) => [resolve(dir, 'guard.config.json'), resolve(dir, 'guard.config.local.json')]),
   ].filter(Boolean)
 
   for (const path of candidates) {
