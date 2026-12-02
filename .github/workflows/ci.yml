@@ -25,7 +25,7 @@ jobs:
       - name: unit tests
         run: node --test
       - name: self scan (identity rules only)
-        run: node bin/publish-guard.mjs scan --no-gitleaks
+        run: node bin/publish-guard.mjs scan --config guard.config.ci.json --no-gitleaks
 
   secret-scan:
     name: secret scan (full history)
@@ -45,4 +45,4 @@ jobs:
       - name: gitleaks over all history
         run: gitleaks git . --no-banner --redact --exit-code 1
       - name: publish-guard over all history
-        run: node bin/publish-guard.mjs scan --history
+        run: node bin/publish-guard.mjs scan --config guard.config.ci.json --history

@@ -1,0 +1,8 @@
+{
+  "//": "Committed on purpose: CI has no local guard.config.json, so it uses this.",
+  "literalTerms": [],
+  "allow": ["test/fixtures/**"],
+  "ignorePaths": [".git/**", "node_modules/**"],
+  "gitleaks": { "enabled": true, "binary": "gitleaks", "scanHistory": false },
+  "failOn": "any"
+}
