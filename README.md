@@ -2,6 +2,8 @@
 
 **Stop secrets and personal identifiers before they reach a public repo.**
 
+> 中文说明 → [README.zh-CN.md](README.zh-CN.md)
+
 One leaky commit is enough: a developer publishes a sample project, forgets an API key
 in a config file, and strangers are billing on their account. The same commit often
 carries quieter things — your real name in a path, your Windows username in a log line,

@@ -19,7 +19,7 @@ export function scanGitStaged(cwd) {
     .map((rel) => toPosix(rel))
 }
 
-function literalMatcher(terms) {
+export function makeLiteralMatcher(terms) {
   const compiled = terms
     .filter((t) => typeof t === 'string' && t.length > 1)
     .map((term) => {
@@ -38,7 +38,7 @@ function literalMatcher(terms) {
   }
 }
 
-function scanText(rel, text, { literals }) {
+export function scanText(rel, text, { literals }) {
   const findings = []
   const lines = text.split(/\r?\n/)
   for (let i = 0; i < lines.length; i++) {
@@ -84,7 +84,7 @@ function scanText(rel, text, { literals }) {
 export function scan({ cwd = process.cwd(), config, target = '.', staged = false, history = false, gitleaksEnabled = true }) {
   const isIgnored = makeMatcher(config.ignorePaths)
   const isAllowed = makeMatcher(config.allow)
-  const literals = literalMatcher(config.literalTerms)
+  const literals = makeLiteralMatcher(config.literalTerms)
   const root = resolve(cwd, target)
 
   let files

@@ -11,12 +11,14 @@
     "src",
     "guard.config.example.json",
     "README.md",
+    "README.zh-CN.md",
     "LICENSE"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
+    "test": "node --test",
     "scan": "node bin/publish-guard.mjs scan",
     "self-test": "node bin/publish-guard.mjs scan --config guard.config.example.json ."
   },
