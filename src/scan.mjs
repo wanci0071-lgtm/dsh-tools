@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import { RULES, mask } from './rules.mjs'
 import { makeMatcher, walk, readCandidate, toPosix } from './walk.mjs'
-import { runGitleaks } from './gitleaks.mjs'
+import { runGitleaks, resolveGitleaks, gitleaksVersion } from './gitleaks.mjs'
 
 const SEVERITY_RANK = { low: 1, medium: 2, high: 3 }
 
@@ -134,6 +134,10 @@ export function scan({ cwd = process.cwd(), config, target = '.', staged = false
   let gitleaks = { available: false, version: null }
   if (gitleaksEnabled && config.gitleaks.enabled) {
     if (staged) {
+      // Nothing staged means nothing to scan — but say whether gitleaks exists,
+      // otherwise "not installed" is reported for a run that simply had no input.
+      const bin = resolveGitleaks(config.gitleaks.binary)
+      gitleaks = { available: Boolean(bin), version: bin ? gitleaksVersion(bin) : null }
       for (const f of files) {
         const r = runGitleaks({ target: f.abs, binary: config.gitleaks.binary })
         gitleaks = { available: r.available, version: r.version }
