@@ -22,6 +22,7 @@ Scan options
   --staged            only files staged in git (used by the pre-commit hook)
   --history           also scan git history (slower, catches old commits)
   --config <file>     explicit config path (default: ./guard.config.json)
+  --fail-on <level>   any (default) or high — override the config for this run
   --no-gitleaks       skip the gitleaks pass
   --json              machine-readable output
   --quiet             findings only
@@ -38,10 +39,13 @@ export async function runCli(argv) {
   const positional = []
   const flags = new Set()
   let configPath = null
+  let failOn = null
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]
     if (a === '--config') {
       configPath = rest[++i]
+    } else if (a === '--fail-on') {
+      failOn = rest[++i]
     } else if (a.startsWith('--')) {
       flags.add(a)
     } else {
@@ -66,7 +70,7 @@ export async function runCli(argv) {
     case 'install-hook':
       return installHook()
     case 'scan':
-      return doScan({ positional, flags, configPath })
+      return doScan({ positional, flags, configPath, failOn })
     default:
       console.error(`unknown command: ${cmd}\n`)
       console.log(HELP)
@@ -119,7 +123,7 @@ node "${entry}" scan --staged || {
   return 0
 }
 
-async function doScan({ positional, flags, configPath }) {
+async function doScan({ positional, flags, configPath, failOn }) {
   const target = positional[0] || '.'
   // Config belongs to the scanned tree, not to wherever the shell happens to be.
   const targetAbs = resolve(process.cwd(), target)
@@ -145,8 +149,9 @@ async function doScan({ positional, flags, configPath }) {
     renderReport({ ...result, configPath: path }, { quiet: flags.has('--quiet') })
   }
 
+  const blockingPolicy = failOn === 'high' || failOn === 'any' ? failOn : config.failOn
   const blocking =
-    config.failOn === 'high'
+    blockingPolicy === 'high'
       ? result.findings.some((f) => f.severity === 'high')
       : result.findings.length > 0
   return blocking ? 1 : 0

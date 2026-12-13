@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
@@ -95,6 +96,33 @@ test('always ignores the local config file', () => {
     assert.ok(config.ignorePaths.includes('guard.config.json'))
     const res = scan({ cwd: dir, config })
     assert.equal(res.findings.length, 0)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('skips files that git already ignores', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pg-git-'))
+  const git = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' })
+  try {
+    git('init', '-q')
+    writeFileSync(join(dir, '.gitignore'), 'ignored.txt\n', 'utf8')
+    writeFileSync(join(dir, 'ignored.txt'), `host = ${SAMPLES.hostname}\n`, 'utf8')
+    writeFileSync(join(dir, 'tracked.txt'), `host = ${SAMPLES.hostname}\n`, 'utf8')
+    const config = {
+      literalTerms: [SAMPLES.hostname.toLowerCase()],
+      allow: [],
+      ignorePaths: [],
+      maxFileBytes: 1024 * 1024,
+      respectGitignore: true,
+      gitleaks: { enabled: false },
+      failOn: 'any',
+    }
+    const res = scan({ cwd: dir, config })
+    assert.deepEqual(res.findings.map((f) => f.file), ['tracked.txt'])
+
+    const withoutGitignore = scan({ cwd: dir, config: { ...config, respectGitignore: false } })
+    assert.equal(withoutGitignore.findings.length, 2)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

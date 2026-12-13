@@ -81,6 +81,25 @@ export function scanText(rel, text, { literals }) {
   return findings
 }
 
+/**
+ * Drops files that git already ignores. A build artifact or a local .env is
+ * not "about to be published", so flagging it only trains people to ignore the
+ * tool. `git check-ignore` answers for the whole batch in one call.
+ */
+export function filterGitIgnored(root, files) {
+  if (!files.length) return files
+  const res = spawnSync('git', ['-C', root, 'check-ignore', '--stdin', '-z'], {
+    input: files.map((f) => f.rel).join('\0'),
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    windowsHide: true,
+  })
+  if (res.error || (res.status !== 0 && res.status !== 1)) return files
+  const ignored = new Set((res.stdout || '').split('\0').filter(Boolean))
+  if (!ignored.size) return files
+  return files.filter((f) => !ignored.has(f.rel))
+}
+
 export function scan({ cwd = process.cwd(), config, target = '.', staged = false, history = false, gitleaksEnabled = true }) {
   const isIgnored = makeMatcher(config.ignorePaths)
   const isAllowed = makeMatcher(config.allow)
@@ -97,6 +116,7 @@ export function scan({ cwd = process.cwd(), config, target = '.', staged = false
       .map((rel) => ({ abs: resolve(root, rel), rel }))
   } else {
     files = walk(root, { ignore: (rel) => isIgnored(rel) || isAllowed(rel), maxFileBytes: config.maxFileBytes })
+    if (config.respectGitignore !== false) files = filterGitIgnored(root, files)
   }
 
   const findings = []

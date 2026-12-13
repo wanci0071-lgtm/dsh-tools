@@ -1,6 +1,6 @@
 {
   "name": "publish-guard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Block secrets and personal identifiers before you commit or push. Wraps gitleaks and adds local PII rules.",
   "type": "module",
   "bin": {

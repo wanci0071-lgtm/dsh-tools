@@ -37,9 +37,10 @@ brew install gitleaks                # macOS
 ```bash
 publish-guard init                 # 从模板生成 guard.config.json
 # 编辑 guard.config.json，把 literalTerms 换成你自己的标识
-publish-guard scan                 # 扫工作区
+publish-guard scan                 # 扫工作区（自动跳过 .gitignore 里的文件）
 publish-guard scan --history       # 连历史提交一起扫
 publish-guard scan --staged        # 只扫已 git add 的（钩子用的就是它）
+publish-guard scan --fail-on high  # 只有高危才拦
 publish-guard install-hook         # 装 pre-commit 钩子
 ```
 

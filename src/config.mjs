@@ -45,6 +45,7 @@ function normalize(raw) {
     allow: arr(raw.allow),
     ignorePaths: [...new Set([...MANDATORY_IGNORES, ...DEFAULTS.ignorePaths, ...arr(raw.ignorePaths)])],
     maxFileBytes: Number(raw.maxFileBytes) > 0 ? Number(raw.maxFileBytes) : DEFAULTS.maxFileBytes,
+    respectGitignore: raw.respectGitignore !== false,
     gitleaks,
     failOn: raw.failOn === 'high' ? 'high' : DEFAULTS.failOn,
   }

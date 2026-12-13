@@ -41,9 +41,10 @@ Requires Node 18+. `gitleaks` is optional but strongly recommended:
 ```bash
 publish-guard init                 # create guard.config.json from the example
 # edit guard.config.json → put YOUR identifiers in literalTerms
-publish-guard scan                 # scan the working tree
+publish-guard scan                 # scan the working tree (skips gitignored files)
 publish-guard scan --history       # also scan old commits
 publish-guard scan --staged        # only what git staged (what the hook runs)
+publish-guard scan --fail-on high  # only high-severity findings block
 publish-guard install-hook         # block commits that produce findings
 ```
 
@@ -68,6 +69,7 @@ Exit codes: `0` clean, `1` findings, `2` error — so it drops straight into CI.
 | `literalTerms` | exact strings that must never be published (names, hostnames, home IP, subscription domains) |
 | `allow` | glob paths exempt from these rules (test fixtures, docs) |
 | `ignorePaths` | glob paths never scanned |
+| `respectGitignore` | skip files git already ignores (default `true`) |
 | `gitleaks.enabled` | set `false` to run identity rules only |
 | `failOn` | `any` (default) or `high` |
 
